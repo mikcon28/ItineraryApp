@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dani's 40th Birthday — Vegas & Grand Canyon Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .calendar-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .calendar-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="showCalendarView()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center font-extrabold text-lg shadow">
+          40
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">Dani's 40th Vegas & Canyon Planner</h1>
+          <p class="text-xs text-slate-300">Feb 11 – Feb 19 • Flamingo Las Vegas & Grand Canyon</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openFlightsModal()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold border border-slate-700 transition flex items-center gap-1.5">
+          <span>✈️</span> Flights & Hotel
+        </button>
+        <button onclick="shareTextSummary()" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <span>📋</span> Share Text
+        </button>
+        <button onclick="resetPlannerData()" title="Reset to default itinerary" class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-200 text-xs font-medium border border-slate-700 transition">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Color-Coded Family Filter Bar -->
+    <div class="bg-slate-800/90 border-t border-slate-700/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto text-xs font-semibold">
+        <span class="text-slate-400 uppercase tracking-wider mr-1 shrink-0">Filter Group:</span>
+        <button onclick="setGroupFilter('all')" id="filter-all" class="filter-btn px-3 py-1.5 rounded-full bg-white text-slate-900 shrink-0 transition">
+          All Groups
+        </button>
+        <button onclick="setGroupFilter('dani')" id="filter-dani" class="filter-btn px-3 py-1.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-500/40 hover:bg-rose-500/30 shrink-0 transition">
+          ● Dani, Husband & Child
+        </button>
+        <button onclick="setGroupFilter('michael')" id="filter-michael" class="filter-btn px-3 py-1.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-500/40 hover:bg-sky-500/30 shrink-0 transition">
+          ● Michael & Kylie
+        </button>
+        <button onclick="setGroupFilter('karen')" id="filter-karen" class="filter-btn px-3 py-1.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 hover:bg-emerald-500/30 shrink-0 transition">
+          ● Karen & Colin
+        </button>
+        <button onclick="setGroupFilter('andrew')" id="filter-andrew" class="filter-btn px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-500/40 hover:bg-amber-500/30 shrink-0 transition">
+          ● Andrew & Sal
+        </button>
+        <button onclick="setGroupFilter('shared')" id="filter-shared" class="filter-btn px-3 py-1.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-500/40 hover:bg-purple-500/30 shrink-0 transition">
+          ● Shared Family Events
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium border border-slate-700"></div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+    
+    <!-- VIEW 1: FRONT-PAGE CALENDAR OVERVIEW -->
+    <section id="calendar-view">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">February Trip Calendar</h2>
+          <p class="text-sm text-slate-600">Click any day to open its full breakdown, map links, and food spot list.</p>
+        </div>
+        <div class="text-xs text-slate-500 bg-white px-3 py-2 rounded-lg border border-slate-200 shadow-sm">
+          🏨 Base Hotel: <strong class="text-slate-800">Flamingo Las Vegas</strong> (Center Strip)
+        </div>
+      </div>
+
+      <!-- Calendar Grid -->
+      <div id="calendar-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: DAY BREAKDOWN DRILLDOWN -->
+    <section id="day-view" class="hidden">
+      <!-- Top Breadcrumb & Prev/Next Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200">
+        <button onclick="showCalendarView()" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-300 shadow-sm transition flex items-center gap-1.5">
+          ← Back to Calendar Overview
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="prev-day-btn" onclick="navigateDay(-1)" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            ‹ Prev Day
+          </button>
+          <button id="next-day-btn" onclick="navigateDay(1)" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            Next Day ›
+          </button>
+        </div>
+      </div>
+
+      <!-- Day Header Banner -->
+      <div id="day-header" class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm mb-6">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left 2 Columns: Schedule & Activities -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Schedule & Family Wants</h3>
+            <button onclick="openActivityModal()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold shadow-sm transition">
+              + Add Activity / Want
+            </button>
+          </div>
+
+          <div id="day-activities-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Right Column: Area Map & Food Spot Planner -->
+        <div class="space-y-6">
+          <!-- Area Map Card -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Neighborhood Map</span>
+              <span id="day-area-badge" class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full"></span>
+            </div>
+            <h4 id="day-area-title" class="font-bold text-slate-900 text-base mb-1"></h4>
+            <p id="day-area-desc" class="text-xs text-slate-600 mb-4"></p>
+            <a id="day-map-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+              <span>📍</span> Open Area Map & Food Spots
+            </a>
+          </div>
+
+          <!-- Food & Dining Ideas Card -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h4 class="font-extrabold text-slate-900 text-base mb-1">🍽️ Food & Dining Ideas</h4>
+            <p class="text-xs text-slate-500 mb-3">Save GF/DF-friendly spots, happy hours, or booking notes for this day.</p>
+
+            <form onsubmit="addFoodSpot(event)" class="space-y-2 mb-4">
+              <input type="text" id="food-name-input" placeholder="Restaurant / Happy Hour name..." required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <div class="flex gap-2">
+                <input type="text" id="food-note-input" placeholder="Notes (e.g. GF/DF, $15, 3-6pm HH)" class="flex-1 px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button type="submit" class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                  Add
+                </button>
+              </div>
+            </form>
+
+            <ul id="day-food-list" class="space-y-2">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: ADD / EDIT ACTIVITY -->
+  <div id="activity-modal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="activity-modal-title" class="text-lg font-extrabold text-slate-900">Add Activity / Want</h3>
+        <button onclick="closeActivityModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="saveActivity(event)" class="space-y-4">
+        <input type="hidden" id="edit-activity-id" />
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Time / Window</label>
+          <input type="text" id="act-time" placeholder="e.g. 3:00 PM - 4:30 PM or Afternoon" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Activity Title</label>
+          <input type="text" id="act-title" placeholder="e.g. SlotZilla Zipline or Blowdry Salon" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Couple / Group Color Tag</label>
+          <select id="act-group" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500">
+            <option value="shared">🟣 Shared Family Event (All)</option>
+            <option value="dani">🔴 Dani, Husband & Child</option>
+            <option value="michael">🔵 Michael & Kylie</option>
+            <option value="karen">🟢 Karen & Colin</option>
+            <option value="andrew">🟡 Andrew & Sal</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Details, Location & Status</label>
+          <textarea id="act-notes" rows="3" placeholder="Add booking references, addresses, or ideas..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeActivityModal()" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white shadow">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: FLIGHTS & HOTEL DETAILS -->
+  <div id="flights-modal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900">✈️ Flights & Hotel Tracker</h3>
+        <button onclick="closeFlightsModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="saveFlights(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Hotel Confirmation (Flamingo Las Vegas)</label>
+          <input type="text" id="flight-hotel" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-rose-600 mb-1">Dani, Husband & Child (Arriving Feb 11 PM)</label>
+          <input type="text" id="flight-dani" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-sky-600 mb-1">Michael & Kylie (Arriving Feb 11 AM)</label>
+          <input type="text" id="flight-michael" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-emerald-600 mb-1">Karen & Colin (Arriving Feb 12)</label>
+          <input type="text" id="flight-karen" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-amber-600 mb-1">Andrew & Sal (Joining select days)</label>
+          <input type="text" id="flight-andrew" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeFlightsModal()" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow">Save Details</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Group Styling Definitions
+    const GROUPS = {
+      dani: {
+        name: "Dani, Husband & Child",
+        badge: "bg-rose-100 text-rose-800 border-rose-200",
+        dot: "bg-rose-500",
+        border: "border-l-4 border-l-rose-500"
+      },
+      michael: {
+        name: "Michael & Kylie",
+        badge: "bg-sky-100 text-sky-800 border-sky-200",
+        dot: "bg-sky-500",
+        border: "border-l-4 border-l-sky-500"
+      },
+      karen: {
+        name: "Karen & Colin",
+        badge: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        dot: "bg-emerald-500",
+        border: "border-l-4 border-l-emerald-500"
+      },
+      andrew: {
+        name: "Andrew & Sal",
+        badge: "bg-amber-100 text-amber-800 border-amber-200",
+        dot: "bg-amber-500",
+        border: "border-l-4 border-l-amber-500"
+      },
+      shared: {
+        name: "Shared Family Event",
+        badge: "bg-purple-100 text-purple-800 border-purple-200",
+        dot: "bg-purple-500",
+        border: "border-l-4 border-l-purple-500"
+      }
+    };
+
+    // Default Initial Trip Data
+    const DEFAULT_DATA = {
+      flights: {
+        hotel: "Flamingo Las Vegas (Center Strip) — Add confirmation #",
+        dani: "Arriving Feb 11 (Afternoon) — Flight details TBD",
+        michael: "Arriving Feb 11 (Morning) — Flight details TBD",
+        karen: "Arriving Feb 12 — Flight details TBD",
+        andrew: "Joining select Las Vegas events — Details TBD"
+      },
+      days: [
+        {
+          id: "feb-11",
+          dateLabel: "Feb 11",
+          dayOfWeek: "Arrival Day 1",
+          title: "Vegas Arrivals & Circus Circus",
+          summary: "Michael & Kylie land AM; Dani's family lands PM. Check into Flamingo & explore Circus Circus free acts.",
+          areaName: "Center & North Las Vegas Strip",
+          areaDesc: "Flamingo Las Vegas, LINQ Promenade, and Circus Circus Adventuredome / Midway.",
+          mapQuery: "https://www.google.com/maps/search/restaurants+near+Flamingo+Las+Vegas+and+Circus+Circus",
+          activities: [
+            { id: "a1", time: "Morning", title: "Michael & Kylie Arrive in Vegas", group: "michael", notes: "Check into Flamingo Las Vegas. Flight details to be added." },
+            { id: "a2", time: "Afternoon", title: "Dani, Husband & Child Arrive in Vegas", group: "dani", notes: "Transfer to Flamingo Las Vegas and check in. Flight details to be added." },
+            { id: "a3", time: "Evening", title: "Explore Strip & Circus Circus Free Events", group: "shared", notes: "Walk the Strip, check out free circus acts at the Circus Circus Carnival Midway, and grab casual dinner." }
+          ],
+          foods: [
+            { id: "f1", name: "In-N-Out Burger (LINQ Promenade)", note: "Ask for 'Protein Style' (lettuce wrap) + fries (dedicated fryer) for GF/DF" }
+          ]
+        },
+        {
+          id: "feb-12",
+          dateLabel: "Feb 12",
+          dayOfWeek: "Arrival Day 2",
+          title: "Karen & Colin Arrive + Strip Exploration",
+          summary: "Welcome Karen & Colin to the Flamingo. Pool time, Strip sightseeing, and group catch-up.",
+          areaName: "Center Strip (Flamingo / Bellagio / Caesars)",
+          areaDesc: "Bellagio Conservatory, Fountains, Forum Shops, and LINQ Promenade.",
+          mapQuery: "https://www.google.com/maps/search/gluten+free+restaurants+near+Flamingo+Las+Vegas",
+          activities: [
+            { id: "a4", time: "Daytime", title: "Karen & Colin Arrive in Vegas", group: "karen", notes: "Check in at the Flamingo Las Vegas. Flight details to be added." },
+            { id: "a5", time: "Afternoon", title: "Center Strip Walk & Bellagio Conservatory", group: "shared", notes: "Free botanical displays, Bellagio Fountains, and Flamingo Wildlife Habitat." }
+          ],
+          foods: [
+            { id: "f2", name: "Mon Ami Gabi (Paris Las Vegas)", note: "Great dedicated Gluten-Free menu right across the street" }
+          ]
+        },
+        {
+          id: "feb-13",
+          dateLabel: "Feb 13",
+          dayOfWeek: "Old Vegas Day",
+          title: "Fremont Street, Zipline, Neon Museum & Group Event",
+          summary: "Afternoon SlotZilla Zipline & Neon Museum tour, Happy Hour bites, and 5–8 PM all-family event.",
+          areaName: "Downtown Las Vegas / Fremont Street",
+          areaDesc: "Fremont Street Experience, Fremont East, Container Park, and The Neon Museum.",
+          mapQuery: "https://www.google.com/maps/search/restaurants+and+happy+hour+near+Fremont+Street+Experience+Las+Vegas",
+          activities: [
+            { id: "a6", time: "1:00 PM – 2:30 PM", title: "SlotZilla Zipline & Free Fremont Activities", group: "shared", notes: "Beat evening lines on the Zipline/Zoomline; explore Downtown Container Park treehouse & street performers." },
+            { id: "a7", time: "3:00 PM – 4:00 PM", title: "The Neon Museum Guided Tour", group: "shared", notes: "5 mins north of Fremont. Book afternoon slot in advance so you finish with buffer before 5 PM." },
+            { id: "a8", time: "4:00 PM – 4:45 PM", title: "Fremont Happy Hour & GF/DF Snack Stop", group: "shared", notes: "Quick pre-event drinks & bites at Nacho Daddy, Taco Escobar, or Bin 702." },
+            { id: "a9", time: "5:00 PM – 8:00 PM", title: "All-Family Group Event", group: "shared", notes: "Everyone together (including Andrew & Sal if joining)." },
+            { id: "a10", time: "8:00 PM+", title: "Viva Vision Canopy Light Show", group: "shared", notes: "Free overhead LED light & music show at the top of every hour." }
+          ],
+          foods: [
+            { id: "f3", name: "Le Thai (Fremont East)", note: "GF/DF coconut curries & rice noodles ($16–$21)" },
+            { id: "f4", name: "Nacho Daddy (4th & Fremont)", note: "Vegan/GF menu + 3–6pm Happy Hour ($5 margs, $8 street tacos)" },
+            { id: "f5", name: "Taco Escobar (Fremont East)", note: "3–6pm Happy Hour ($4 drafts, $6 margs, $8 2 tacos + beer)" }
+          ]
+        },
+        {
+          id: "feb-14",
+          dateLabel: "Feb 14",
+          dayOfWeek: "Valentine's Day",
+          title: "Valentine's Day — Couples' Date Nights",
+          summary: "Relaxed daytime exploring, followed by separate romantic Valentine's dinners for each couple.",
+          areaName: "Las Vegas Strip & Resorts",
+          areaDesc: "Venetian Grand Canal, Cosmopolitan, Wynn, and Center Strip dining.",
+          mapQuery: "https://www.google.com/maps/search/romantic+restaurants+Las+Vegas+Strip",
+          activities: [
+            { id: "a11", time: "Daytime", title: "Free Time / Optional Pool or Shopping", group: "shared", notes: "Open schedule before couples split off for Valentine's evening." },
+            { id: "a12", time: "Evening", title: "Dani & Husband Valentine's Dinner", group: "dani", notes: "Book Valentine's table in advance (arrange child care / family hangout)." },
+            { id: "a13", time: "Evening", title: "Michael & Kylie Valentine's Dinner", group: "michael", notes: "Couples' night out — add restaurant choice." },
+            { id: "a14", time: "Evening", title: "Karen & Colin Valentine's Dinner", group: "karen", notes: "Couples' night out — add restaurant choice." },
+            { id: "a15", time: "Evening", title: "Andrew & Sal Valentine's Dinner", group: "andrew", notes: "Couples' night out — add restaurant choice." }
+          ],
+          foods: []
+        },
+        {
+          id: "feb-15",
+          dateLabel: "Feb 15",
+          dayOfWeek: "Dani's 40th Birthday!",
+          title: "🎂 Dani's 40th: Gun Shooting, Blowdry & Birthday Dinner",
+          summary: "Milestone 40th birthday celebration! Range shooting, blowdry near Flamingo, and big group birthday dinner.",
+          areaName: "Center Strip & Las Vegas Shooting Ranges",
+          areaDesc: "Salons near Flamingo/LINQ/Caesars + Las Vegas indoor/outdoor shooting ranges.",
+          mapQuery: "https://www.google.com/maps/search/blow+dry+bar+hair+salon+near+Flamingo+Las+Vegas",
+          activities: [
+            { id: "a16", time: "Morning / Midday", title: "Birthday Gun Shooting Experience", group: "shared", notes: "Exact shooting range TBD (e.g. Battlefield Vegas, Range 702, or Machine Guns Vegas)." },
+            { id: "a17", time: "Afternoon", title: "Dani's Birthday Blowdry Salon Appointment", group: "dani", notes: "Book blowdry bar close to Flamingo (e.g. Drybar at Miracle Mile / Cosmopolitan or Flamingo Salon)." },
+            { id: "a18", time: "Evening", title: "Dani's 40th Birthday Group Dinner (All Parties)", group: "shared", notes: "All couples + Andrew & Sal! Location TBD — ensure strong GF/DF options." }
+          ],
+          foods: []
+        },
+        {
+          id: "feb-16",
+          dateLabel: "Feb 16",
+          dayOfWeek: "Day 6",
+          title: "All-Day Family Event (Dani's Christmas Gift)",
+          summary: "Full-day group experience gifted to Dani for Christmas — details to be revealed/added.",
+          areaName: "Las Vegas Valley / Excursion",
+          areaDesc: "Greater Las Vegas area excursion / experience.",
+          mapQuery: "https://www.google.com/maps/search/restaurants+Las+Vegas",
+          activities: [
+            { id: "a19", time: "All Day", title: "Family Event — Dani's Christmas Gift", group: "shared", notes: "Placeholder for all-day family adventure. Add exact meetup time and location once confirmed." }
+          ],
+          foods: []
+        },
+        {
+          id: "feb-17",
+          dateLabel: "Feb 17",
+          dayOfWeek: "Road Trip Day",
+          title: "Car Rental Pickup & Drive to Grand Canyon",
+          summary: "Pick up rental vehicle(s) in the afternoon and hit the road toward the Grand Canyon.",
+          areaName: "Route 93 / I-40 to Grand Canyon",
+          areaDesc: "Las Vegas to Grand Canyon (West Rim ~2.5 hrs or South Rim / Tusayan ~4.5 hrs).",
+          mapQuery: "https://www.google.com/maps/search/food+and+stops+between+Las+Vegas+and+Grand+Canyon",
+          activities: [
+            { id: "a20", time: "Afternoon", title: "Pick Up Rental Car(s) & Depart Vegas", group: "shared", notes: "Confirm driver list, car size for luggage, and road trip snacks (GF/DF)." },
+            { id: "a21", time: "Evening", title: "Arrive Near Grand Canyon & Check In", group: "shared", notes: "Settle into canyon lodge/hotel for sunrise/morning exploration." }
+          ],
+          foods: []
+        },
+        {
+          id: "feb-18",
+          dateLabel: "Feb 18",
+          dayOfWeek: "Canyon Day",
+          title: "Grand Canyon Exploration",
+          summary: "Full day taking in the Grand Canyon viewpoints, rim trails, and photo stops.",
+          areaName: "Grand Canyon National Park / Rim",
+          areaDesc: "Grand Canyon viewpoints, visitor center, and canyon village dining.",
+          mapQuery: "https://www.google.com/maps/search/restaurants+near+Grand+Canyon",
+          activities: [
+            { id: "a22", time: "All Day", title: "Grand Canyon Viewpoints & Trails", group: "shared", notes: "Dress in warm layers (February canyon temps can be crisp/snowy!)." }
+          ],
+          foods: []
+        },
+        {
+          id: "feb-19",
+          dateLabel: "Feb 19",
+          dayOfWeek: "Departure Day",
+          title: "Drive to LAX & Rental Car Return",
+          summary: "Travel day from the Canyon to Los Angeles International Airport (LAX) and return rental car.",
+          areaName: "Los Angeles International Airport (LAX)",
+          areaDesc: "LAX Consolidated Rent-A-Car / Terminal area.",
+          mapQuery: "https://www.google.com/maps/search/restaurants+near+LAX+Airport",
+          activities: [
+            { id: "a23", time: "Morning / Afternoon", title: "Drive to LAX", group: "shared", notes: "Allow generous buffer time for Southern California freeway traffic." },
+            { id: "a24", time: "Before Flight", title: "Return Rental Car & Airport Check-In", group: "shared", notes: "Refuel before drop-off and shuttle to departure terminal." }
+          ],
+          foods: []
+        }
+      ]
+    };
+
+    // State Management
+    let plannerData = JSON.parse(localStorage.getItem("danisVegasPlannerV1")) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+    let currentFilter = "all";
+    let activeDayIndex = 0;
+
+    function saveData() {
+      localStorage.setItem("danisVegasPlannerV1", JSON.stringify(plannerData));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 3000);
+    }
+
+    // Group Filtering
+    function setGroupFilter(groupKey) {
+      currentFilter = groupKey;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.remove("ring-2", "ring-white", "font-extrabold");
+      });
+      const activeBtn = document.getElementById(`filter-${groupKey}`);
+      if (activeBtn) activeBtn.classList.add("ring-2", "ring-white", "font-extrabold");
+
+      renderCalendar();
+      if (!document.getElementById("day-view").classList.contains("hidden")) {
+        renderDayView(activeDayIndex);
+      }
+    }
+
+    // Render Front-Page Calendar Grid
+    function renderCalendar() {
+      const grid = document.getElementById("calendar-grid");
+      grid.innerHTML = "";
+
+      plannerData.days.forEach((day, index) => {
+        const filteredActivities = currentFilter === "all"
+          ? day.activities
+          : day.activities.filter(a => a.group === currentFilter || a.group === "shared");
+
+        const isBirthday = day.id === "feb-15";
+
+        const card = document.createElement("div");
+        card.onclick = () => openDayView(index);
+        card.className = `calendar-card cursor-pointer bg-white rounded-2xl p-5 border ${
+          isBirthday ? "border-rose-300 ring-2 ring-rose-100" : "border-slate-200"
+        } shadow-sm flex flex-col justify-between`;
+
+        const badgesHtml = filteredActivities.map(act => {
+          const g = GROUPS[act.group] || GROUPS.shared;
+          return `
+            <div class="text-xs px-2.5 py-1.5 rounded-lg border ${g.badge} flex items-center gap-2 truncate">
+              <span class="w-2 h-2 rounded-full ${g.dot} shrink-0"></span>
+              <span class="font-bold shrink-0">${act.time}:</span>
+              <span class="truncate">${act.title}</span>
+            </div>
+          `;
+        }).join("");
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md ${
+                isBirthday ? "bg-rose-600 text-white" : "bg-slate-100 text-slate-700"
+              }">
+                ${day.dateLabel} • ${day.dayOfWeek}
+              </span>
+              <span class="text-xs font-semibold text-indigo-600 hover:underline">Open Day →</span>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900 mb-1">${day.title}</h3>
+            <p class="text-xs text-slate-500 mb-3 line-clamp-2">${day.summary}</p>
+            <div class="space-y-1.5 mb-4">
+              ${badgesHtml || `<p class="text-xs italic text-slate-400">No specific events for this filter.</p>`}
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>📍 ${day.areaName.split("(")[0].trim()}</span>
+            <span>🍽️ ${day.foods.length} food ${day.foods.length === 1 ? "spot" : "spots"}</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // View Switching
+    function showCalendarView() {
+      document.getElementById("day-view").classList.add("hidden");
+      document.getElementById("calendar-view").classList.remove("hidden");
+      renderCalendar();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openDayView(index) {
+      activeDayIndex = index;
+      document.getElementById("calendar-view").classList.add("hidden");
+      document.getElementById("day-view").classList.remove("hidden");
+      renderDayView(index);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function navigateDay(delta) {
+      const next = activeDayIndex + delta;
+      if (next >= 0 && next < plannerData.days.length) {
+        openDayView(next);
+      }
+    }
+
+    // Render Detailed Day Breakdown
+    function renderDayView(index) {
+      const day = plannerData.days[index];
+      document.getElementById("prev-day-btn").disabled = index === 0;
+      document.getElementById("next-day-btn").disabled = index === plannerData.days.length - 1;
+
+      const isBirthday = day.id === "feb-15";
+
+      document.getElementById("day-header").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full ${
+            isBirthday ? "bg-rose-600 text-white" : "bg-slate-900 text-white"
+          }">
+            ${day.dateLabel} — ${day.dayOfWeek}
+          </span>
+          <span class="text-xs font-semibold text-slate-500">Day ${index + 1} of ${plannerData.days.length}</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">${day.title}</h2>
+        <p class="text-sm text-slate-600">${day.summary}</p>
+      `;
+
+      // Map Card
+      document.getElementById("day-area-badge").textContent = day.dateLabel;
+      document.getElementById("day-area-title").textContent = day.areaName;
+      document.getElementById("day-area-desc").textContent = day.areaDesc;
+      document.getElementById("day-map-link").href = day.mapQuery;
+
+      // Activities List
+      const listEl = document.getElementById("day-activities-list");
+      const visibleActivities = currentFilter === "all"
+        ? day.activities
+        : day.activities.filter(a => a.group === currentFilter || a.group === "shared");
+
+      if (visibleActivities.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300">
+            <p class="text-sm text-slate-500 mb-2">No activities listed under this group filter yet.</p>
+            <button onclick="openActivityModal()" class="text-xs font-bold text-rose-600 hover:underline">+ Add a want or activity</button>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = visibleActivities.map(act => {
+          const g = GROUPS[act.group] || GROUPS.shared;
+          return `
+            <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm ${g.border} flex items-start justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-extrabold text-slate-800 bg-slate-100 px-2.5 py-0.5 rounded">${act.time}</span>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${g.badge}">${g.name}</span>
+                </div>
+                <h4 class="text-base font-extrabold text-slate-900 pt-1">${act.title}</h4>
+                <p class="text-sm text-slate-600">${act.notes || ""}</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openActivityModal('${act.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-slate-100 text-xs font-semibold" title="Edit">
+                  Edit
+                </button>
+                <button onclick="deleteActivity('${act.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-slate-100 text-xs font-semibold" title="Delete">
+                  ✕
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Food Spots List
+      const foodListEl = document.getElementById("day-food-list");
+      if (day.foods.length === 0) {
+        foodListEl.innerHTML = `<li class="text-xs text-slate-400 italic py-2">No food spots saved yet. Use the map button above to browse and add options!</li>`;
+      } else {
+        foodListEl.innerHTML = day.foods.map(food => `
+          <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-slate-900">${food.name}</div>
+              ${food.note ? `<div class="text-[11px] text-slate-600 mt-0.5">${food.note}</div>` : ""}
+            </div>
+            <button onclick="deleteFoodSpot('${food.id}')" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1">&times;</button>
+          </li>
+        `).join("");
+      }
+    }
+
+    // Activity CRUD
+    function openActivityModal(activityId = null) {
+      const modal = document.getElementById("activity-modal");
+      const day = plannerData.days[activeDayIndex];
+
+      if (activityId) {
+        const act = day.activities.find(a => a.id === activityId);
+        document.getElementById("activity-modal-title").textContent = "Edit Activity / Want";
+        document.getElementById("edit-activity-id").value = act.id;
+        document.getElementById("act-time").value = act.time;
+        document.getElementById("act-title").value = act.title;
+        document.getElementById("act-group").value = act.group;
+        document.getElementById("act-notes").value = act.notes;
+      } else {
+        document.getElementById("activity-modal-title").textContent = `Add to ${day.dateLabel}`;
+        document.getElementById("edit-activity-id").value = "";
+        document.getElementById("act-time").value = "";
+        document.getElementById("act-title").value = "";
+        document.getElementById("act-group").value = currentFilter !== "all" ? currentFilter : "shared";
+        document.getElementById("act-notes").value = "";
+      }
+      modal.classList.remove("hidden");
+    }
+
+    function closeActivityModal() {
+      document.getElementById("activity-modal").classList.add("hidden");
+    }
+
+    function saveActivity(e) {
+      e.preventDefault();
+      const id = document.getElementById("edit-activity-id").value;
+      const newAct = {
+        id: id || "act-" + Date.now(),
+        time: document.getElementById("act-time").value.trim(),
+        title: document.getElementById("act-title").value.trim(),
+        group: document.getElementById("act-group").value,
+        notes: document.getElementById("act-notes").value.trim()
+      };
+
+      const day = plannerData.days[activeDayIndex];
+      if (id) {
+        const idx = day.activities.findIndex(a => a.id === id);
+        if (idx !== -1) day.activities[idx] = newAct;
+        showToast("Activity updated!");
+      } else {
+        day.activities.push(newAct);
+        showToast("Added to " + day.dateLabel + "!");
+      }
+
+      saveData();
+      closeActivityModal();
+      renderDayView(activeDayIndex);
+    }
+
+    function deleteActivity(id) {
+      const day = plannerData.days[activeDayIndex];
+      day.activities = day.activities.filter(a => a.id !== id);
+      saveData();
+      renderDayView(activeDayIndex);
+      showToast("Item removed.");
+    }
+
+    // Food Spot CRUD
+    function addFoodSpot(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById("food-name-input");
+      const noteInput = document.getElementById("food-note-input");
+      if (!nameInput.value.trim()) return;
+
+      plannerData.days[activeDayIndex].foods.push({
+        id: "food-" + Date.now(),
+        name: nameInput.value.trim(),
+        note: noteInput.value.trim()
+      });
+
+      nameInput.value = "";
+      noteInput.value = "";
+      saveData();
+      renderDayView(activeDayIndex);
+      showToast("Food spot saved!");
+    }
+
+    function deleteFoodSpot(foodId) {
+      const day = plannerData.days[activeDayIndex];
+      day.foods = day.foods.filter(f => f.id !== foodId);
+      saveData();
+      renderDayView(activeDayIndex);
+    }
+
+    // Flights & Hotel Modal
+    function openFlightsModal() {
+      document.getElementById("flight-hotel").value = plannerData.flights.hotel;
+      document.getElementById("flight-dani").value = plannerData.flights.dani;
+      document.getElementById("flight-michael").value = plannerData.flights.michael;
+      document.getElementById("flight-karen").value = plannerData.flights.karen;
+      document.getElementById("flight-andrew").value = plannerData.flights.andrew;
+      document.getElementById("flights-modal").classList.remove("hidden");
+    }
+
+    function closeFlightsModal() {
+      document.getElementById("flights-modal").classList.add("hidden");
+    }
+
+    function saveFlights(e) {
+      e.preventDefault();
+      plannerData.flights = {
+        hotel: document.getElementById("flight-hotel").value.trim(),
+        dani: document.getElementById("flight-dani").value.trim(),
+        michael: document.getElementById("flight-michael").value.trim(),
+        karen: document.getElementById("flight-karen").value.trim(),
+        andrew: document.getElementById("flight-andrew").value.trim()
+      };
+      saveData();
+      closeFlightsModal();
+      showToast("Flights & Hotel details saved!");
+    }
+
+    // Share Text Summary
+    function shareTextSummary() {
+      let text = "🎉 DANI'S 40TH BIRTHDAY — VEGAS & GRAND CANYON PLAN 🎉\n";
+      text += `🏨 Hotel: ${plannerData.flights.hotel}\n\n`;
+      plannerData.days.forEach(d => {
+        text += `📅 ${d.dateLabel} (${d.dayOfWeek}): ${d.title}\n`;
+        d.activities.forEach(a => {
+          text += `  • [${a.time}] ${a.title}\n`;
+        });
+        if (d.foods.length > 0) {
+          text += `  🍽️ Food ideas: ${d.foods.map(f => f.name).join(", ")}\n`;
+        }
+        text += "\n";
+      });
+
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("Itinerary copied to clipboard for your family chat!");
+      }).catch(() => {
+        alert(text);
+      });
+    }
+
+    function resetPlannerData() {
+      if (confirm("Reset the planner back to the default itinerary? Any custom edits you made will be cleared.")) {
+        localStorage.removeItem("danisVegasPlannerV1");
+        plannerData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        showCalendarView();
+        showToast("Planner reset to defaults.");
+      }
+    }
+
+    // Initialize
+    renderCalendar();
+  </script>
+</body>
+</html>
